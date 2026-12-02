@@ -140,7 +140,15 @@ export function lastActOf(handle, items) {
 export function standsAtOf(handle, walkers) {
   const w = asArray(walkers?.walkers).find((x) => x?.handle === handle);
   if (!w) return null;
-  if (w.moving && w.toward) return { place: leaf(w.toward), moving: true };
+  if (w.moving) {
+    // `toward` is a point ({x, y}) on a walk, never an id: name the walk's mark instead. #4933
+    const t = w.toward;
+    const dest = typeof t === "string" && t ? t
+      : t && typeof t === "object" && typeof (t.id ?? t.mark_id) === "string" ? (t.id ?? t.mark_id)
+      : typeof w.toward_is === "string" && w.toward_is ? w.toward_is
+      : typeof w.mark_id === "string" && w.mark_id ? w.mark_id : null;
+    return { place: dest ? leaf(dest) : null, moving: true };
+  }
   if (w.mark_id) return { place: leaf(w.mark_id), moving: false };
   return null;
 }

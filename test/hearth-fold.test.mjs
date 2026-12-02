@@ -81,6 +81,20 @@ test("placesOf: residents grouped by the place they stand at; one with no place 
   assert.equal(placesOf(HOUSE, { walkers: "x" }), null);
 });
 
+test("placesOf: a walker whose toward is a point names the walk's mark, never [object Object] (#4933)", () => {
+  const w = { walkers: [
+    { handle: "b1", moving: true, toward: { x: -350, y: 4978 }, mark_id: "aurex/the-first-of-the-month-literary-club" },
+    { handle: "b2", moving: true, toward: { x: 1, y: 2 } },
+    { handle: "b3", moving: true, toward: { x: 1, y: 2 }, toward_is: "current/the-snug" },
+  ] };
+  const places = placesOf(["b1", "b2", "b3", "b4"], w);
+  assert.ok(!JSON.stringify(places).includes("object Object"));
+  assert.deepEqual(places.map((p) => [p.place, p.who, p.moving]), [
+    ["the first of the month literary club", ["b1"], true], ["the snug", ["b3"], true],
+    [null, ["b2"], true], [null, ["b4"], false],
+  ]);
+});
+
 test("chartOf: a bar per resident, scaled to the largest; a resident whose doorstep did not answer has NO number, not a zero; none answered is null", () => {
   const ds = { a1: { stamps: { assets: 50 } }, a2: { stamps: { assets: 100 } }, a3: null };
   const c = chartOf(["a1", "a2", "a3"], ds);

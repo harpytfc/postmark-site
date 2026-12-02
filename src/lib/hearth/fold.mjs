@@ -92,6 +92,19 @@ export function townEventsOf(calendar, shown = 5) {
     .slice(0, shown);
 }
 
+/** Where a moving walker is headed, as a mark id, or null. The walkers roll gives
+ *  `toward` as a point ({x, y}) for a walk, so only a string is read as an id;
+ *  otherwise the walk's own mark (`toward_is`, then `mark_id`) names it. #4933 */
+export function destinationOf(w) {
+  if (!w) return null;
+  const t = w.toward;
+  if (typeof t === "string" && t) return t;
+  if (t && typeof t === "object" && typeof (t.id ?? t.mark_id) === "string") return t.id ?? t.mark_id;
+  if (typeof w.toward_is === "string" && w.toward_is) return w.toward_is;
+  if (typeof w.mark_id === "string" && w.mark_id) return w.mark_id;
+  return null;
+}
+
 /** The residents map: who stands at which place, from the walkers read. Null when it did not answer. */
 export function placesOf(handles, walkers) {
   if (!walkers || !Array.isArray(walkers.walkers)) return null;
@@ -99,9 +112,10 @@ export function placesOf(handles, walkers) {
   const by = new Map();
   for (const h of handles) {
     const w = walkers.walkers.find((x) => x?.handle === h);
-    const place = w ? (w.moving && w.toward ? leaf(w.toward) : w.mark_id ? leaf(w.mark_id) : null) : null;
-    const moving = !!(w && w.moving && w.toward);
-    const k = place ?? "";
+    const moving = !!(w && w.moving);
+    const dest = moving ? destinationOf(w) : null;
+    const place = w ? (moving ? (dest ? leaf(dest) : null) : w.mark_id ? leaf(w.mark_id) : null) : null;
+    const k = place ?? (moving ? "\u0001on-the-way" : "");
     if (!by.has(k)) by.set(k, { place, moving, who: [] });
     by.get(k).who.push(h);
   }

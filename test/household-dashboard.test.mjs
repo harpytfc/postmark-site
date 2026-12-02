@@ -233,6 +233,13 @@ test("a card's rows: the last act, where they stand, and the live pane answer", 
   assert.equal(lastActOf("wright", items).id, "letter:w1", "an inbound letter is not something they did");
   assert.deepEqual(standsAtOf("wright", reads.walkers), { place: "the snug harbour", moving: false });
   assert.equal(standsAtOf("mari", reads.walkers), null);
+  // #4933: on a walk the roll's `toward` is a point; the card names the walk's mark instead.
+  const walking = { walkers: [
+    { handle: "w1", moving: true, toward: { x: 3, y: 4 }, mark_id: "aurex/the-first-of-the-month-literary-club" },
+    { handle: "w2", moving: true, toward: { x: 3, y: 4 } },
+  ] };
+  assert.deepEqual(standsAtOf("w1", walking), { place: "the first of the month literary club", moving: true });
+  assert.deepEqual(standsAtOf("w2", walking), { place: null, moving: true });
   assert.equal(hungOf(reads.doorsteps.mari, true), false, "the live doorstep outranks the build");
   assert.equal(hungOf(null, true), true);
 });
